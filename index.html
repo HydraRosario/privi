@@ -7,7 +7,7 @@
 <section class="hero"><div class="reveal"><div class="eyebrow">Personas que hacen la diferencia</div><h1>HAY LUGAR<br>PARA <span>VOS.</span></h1><p class="lead">En PRiVi creemos que una gran experiencia empieza por un gran equipo. Queremos conocer personas con actitud, compromiso y ganas de crecer.</p></div><div class="hero-side reveal"><div class="side-big">Tu talento.<br>Nuestro lugar.</div><div><p class="side-small">Completá tus datos, elegí el área que te interesa y adjuntá tu currículum. Nos gustaría conocerte.</p><a class="scroll" href="#postulacion">Comenzar postulación</a></div></div></section>
 <section class="form-area" id="postulacion"><aside class="form-intro"><div class="eyebrow">Trabajá con nosotros</div><h2>Sumate al<br>equipo PRiVi.</h2><p>Unos pocos datos para dar el primer paso. La postulación no te llevará más de unos minutos.</p><div class="step">01 — TU POSTULACIÓN</div></aside>
 <form class="formbox" id="apply" action="https://formsubmit.co/PRIVISALTO@GMAIL.COM" method="POST" enctype="multipart/form-data">
-<input type="hidden" name="_subject" value="Nueva postulación laboral — PRiVi Salto"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off"><input type="hidden" name="_replyto" id="replyto" value="">
+<input type="hidden" name="_subject" value="Nueva postulación laboral — PRiVi Salto"><input type="hidden" name="_next" value="https://privi-eight.vercel.app/gracias.html"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off"><input type="hidden" name="_replyto" id="replyto" value="">
 <div class="formtop"><strong>FORMULARIO DE POSTULACIÓN</strong><span>01 / 01</span></div><div class="progress" role="progressbar" aria-label="Progreso de la postulación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div><div class="toast" id="toast">Revisá los campos obligatorios antes de enviar.</div>
 <div class="section-label">01 — Datos personales</div><div class="grid"><div class="field"><label for="nombre">Nombre *</label><input id="nombre" name="Nombre" placeholder="Tu nombre" required autocomplete="given-name" maxlength="60"></div><div class="field"><label for="apellido">Apellido *</label><input id="apellido" name="Apellido" placeholder="Tu apellido" required autocomplete="family-name" maxlength="60"></div></div>
 <div class="grid"><div class="field"><label for="email">Correo electrónico *</label><input id="email" name="Email de contacto" type="email" placeholder="nombre@email.com" required autocomplete="email" maxlength="120"></div><div class="field"><label for="telefono">WhatsApp *</label><input id="telefono" name="Teléfono" type="tel" placeholder="Tu número" required autocomplete="tel" maxlength="30" inputmode="tel"></div></div>
@@ -99,46 +99,29 @@ drop.addEventListener('drop',x=>{
   }
 });
 
-form.addEventListener('submit',async e=>{
-  e.preventDefault();
+form.addEventListener('submit',e=>{
   toast.classList.remove('show');
   sendStatus.className='toast';
-  sendStatus.textContent='';
   replyto.value=emailInput.value.trim();
   syncPuesto();
-
-  if(!selectedRole()){toast.textContent='Seleccioná un puesto antes de enviar.';toast.classList.add('show');document.getElementById('roles').scrollIntoView({behavior:'smooth',block:'center'});return;}
-  if(selectedRole()==='Otro' && !otroPuesto.value.trim()){toast.textContent='Especificá el puesto antes de enviar.';toast.classList.add('show');otroPuesto.focus();return;}
-  if(!form.reportValidity()){toast.textContent='Revisá los campos obligatorios antes de enviar.';toast.classList.add('show');document.getElementById('postulacion').scrollIntoView({behavior:'smooth'});return;}
-  if(!cv.files[0]){toast.textContent='Adjuntá tu CV antes de enviar.';toast.classList.add('show');return;}
-  if(cv.files[0].size>8*1024*1024){sendStatus.textContent='El CV supera el límite de 8 MB. Elegí un archivo más liviano.';sendStatus.classList.add('show');return;}
-  if(sendBtn.disabled) return;
-
-  sendBtn.disabled=true;sendBtn.style.opacity='.6';sendBtn.textContent='ENVIANDO...';
-  try{
-    const res=await fetch('https://formsubmit.co/ajax/PRIVISALTO@GMAIL.COM',{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}});
-    const data=await res.json().catch(()=>null);
-    if(!res.ok || !data || data.success===false || data.success==='false'){
-      throw new Error((data && data.message) || 'No se pudo enviar la postulación.');
-    }
-    form.reset();
-    puestoValue.value='';
-    replyto.value='';
-    otroWrap.style.display='none';
-    otroPuesto.required=false;
-    drop.classList.remove('drag');
-    document.getElementById('uploadTitle').textContent='Adjuntá tu CV acá';
-    document.getElementById('filename').textContent='';
-    progress();
-    sendStatus.textContent='¡Postulación enviada! Gracias por tu interés. Te vamos a contactar si tu perfil avanza.';
-    sendStatus.classList.add('show','ok');
-    sendBtn.textContent='POSTULACIÓN ENVIADA';
-    setTimeout(()=>{sendBtn.disabled=false;sendBtn.style.opacity='';sendBtn.innerHTML='ENVIAR MI POSTULACIÓN <span>↗</span>';},4000);
-  }catch(err){
-    sendStatus.textContent='No se pudo enviar en este momento. Intentá de nuevo en unos minutos.';
-    sendStatus.classList.add('show');
-    sendBtn.disabled=false;sendBtn.style.opacity='';sendBtn.innerHTML='ENVIAR MI POSTULACIÓN <span>↗</span>';
+  if(!selectedRole()){
+    e.preventDefault(); toast.textContent='Seleccioná un puesto antes de enviar.'; toast.classList.add('show'); return;
   }
+  if(selectedRole()==='Otro' && !otroPuesto.value.trim()){
+    e.preventDefault(); toast.textContent='Especificá el puesto antes de enviar.'; toast.classList.add('show'); otroPuesto.focus(); return;
+  }
+  if(!form.reportValidity() || !cv.files[0]){
+    e.preventDefault(); toast.textContent='Revisá los campos obligatorios y adjuntá tu CV.'; toast.classList.add('show'); return;
+  }
+  if(!/\.(pdf|doc|docx)$/i.test(cv.files[0].name) || cv.files[0].size>8*1024*1024){
+    e.preventDefault(); toast.textContent='Adjuntá un PDF, DOC o DOCX de hasta 8 MB.'; toast.classList.add('show'); return;
+  }
+  sendBtn.disabled=true;
+  sendBtn.textContent='ENVIANDO...';
+});
+window.addEventListener('pageshow',()=>{
+  sendBtn.disabled=false;
+  sendBtn.innerHTML='ENVIAR MI POSTULACIÓN <span>↗</span>';
 });
 
 syncPuesto();
